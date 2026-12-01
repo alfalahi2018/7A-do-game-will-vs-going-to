@@ -1,0 +1,997 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎀 Tic-Tac-Toe Grammar Challenge — Will vs. Going To</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+    <style>
+        /* Pastel girly theme & typography for Grade 7 ESL students */
+        :root {
+            --pastel-pink: #fce7f3;
+            --pastel-rose: #f9a8d4;
+            --pastel-lavender: #f3e8ff;
+            --pastel-blue: #e0f2fe;
+            --pastel-mint: #dcfce7;
+            --pastel-cream: #fffbeb;
+        }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            background:
+                radial-gradient(circle at 12% 15%, rgba(249, 168, 212, 0.35) 0%, transparent 38%),
+                radial-gradient(circle at 88% 18%, rgba(216, 180, 254, 0.38) 0%, transparent 40%),
+                radial-gradient(circle at 82% 85%, rgba(186, 230, 253, 0.42) 0%, transparent 42%),
+                radial-gradient(circle at 20% 85%, rgba(187, 247, 208, 0.38) 0%, transparent 40%),
+                linear-gradient(135deg, #fffafd 0%, #faf5ff 50%, #fffbeb 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+            color: #3b2f4a;
+        }
+
+        h1, h2, h3, .cute-font {
+            font-family: 'Fredoka', sans-serif;
+        }
+
+        .soft-card {
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(10px);
+            box-shadow:
+                0 12px 28px -8px rgba(236, 72, 153, 0.16),
+                0 6px 14px -6px rgba(168, 85, 247, 0.14);
+        }
+
+        .cute-btn {
+            transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.16s ease, background-color 0.2s ease;
+        }
+
+        .cute-btn:hover:not(:disabled) {
+            transform: translateY(-2px) scale(1.02);
+        }
+
+        .cute-btn:active:not(:disabled) {
+            transform: translateY(1px) scale(0.98);
+        }
+
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-7px) rotate(4deg); }
+        }
+
+        .float-charm {
+            animation: floatSlow 3.8s ease-in-out infinite;
+        }
+
+        @keyframes popMark {
+            0% { transform: scale(0.35) rotate(-14deg); opacity: 0; }
+            70% { transform: scale(1.14) rotate(5deg); opacity: 1; }
+            100% { transform: scale(1) rotate(0deg); opacity: 1; }
+        }
+
+        .pop-mark {
+            animation: popMark 0.36s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        .winning-square {
+            background: linear-gradient(135deg, #fef08a 0%, #fbcfe8 55%, #e9d5ff 100%) !important;
+            border-color: #ec4899 !important;
+            box-shadow: 0 0 22px rgba(244, 114, 182, 0.65);
+        }
+
+        @keyframes confettiFall {
+            0% { transform: translateY(-10vh) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(105vh) rotate(720deg); opacity: 0; }
+        }
+
+        .confetti-piece {
+            position: fixed;
+            top: -20px;
+            pointer-events: none;
+            z-index: 60;
+            animation: confettiFall linear forwards;
+        }
+    </style>
+</head>
+<body class="flex flex-col justify-between min-h-screen p-2.5 sm:p-4 md:p-6 relative">
+
+    <!-- Decorative Pastel Stickers & Characters (Non-intrusive floating charms) -->
+    <div aria-hidden="true" class="pointer-events-none fixed inset-0 overflow-hidden z-0">
+        <span class="float-charm absolute top-16 left-4 text-2xl sm:text-3xl opacity-75">🎀</span>
+        <span class="float-charm absolute top-28 right-6 text-2xl sm:text-3xl opacity-75" style="animation-delay: 0.7s;">🌸</span>
+        <span class="float-charm absolute bottom-24 left-6 text-2xl sm:text-3xl opacity-75" style="animation-delay: 1.2s;">🦋</span>
+        <span class="float-charm absolute bottom-28 right-8 text-2xl sm:text-3xl opacity-75" style="animation-delay: 1.8s;">✨</span>
+    </div>
+
+    <!-- Top Header & Scoreboard -->
+    <header class="relative z-10 w-full max-w-6xl mx-auto soft-card rounded-3xl p-3.5 sm:p-5 mb-4 border-4 border-pink-200">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+            <!-- Title & Cute Schoolgirl Mascot -->
+            <div class="flex items-center gap-3">
+                <div class="w-13 h-13 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-pink-200 via-purple-100 to-sky-200 border-2 border-pink-300 flex items-center justify-center text-2xl sm:text-3xl shadow-sm shrink-0">
+                    🎀
+                </div>
+                <div>
+                    <div class="inline-flex items-center gap-1.5 bg-pink-100 text-pink-700 text-xs font-extrabold px-2.5 py-0.5 rounded-full mb-1">
+                        <span>🌸 Grade 7 ESL • Oman</span>
+                        <span>•</span>
+                        <span>Will vs. Going To</span>
+                    </div>
+                    <h1 class="text-xl sm:text-2xl md:text-3xl font-bold text-purple-900 leading-tight">
+                        🎀 Tic-Tac-Toe Grammar Challenge 🎀
+                    </h1>
+                </div>
+            </div>
+
+            <!-- Team Scores & Action Buttons -->
+            <div class="flex flex-wrap items-center justify-between lg:justify-end gap-2 sm:gap-3">
+                <!-- Pink Team (X) Score Card -->
+                <div class="bg-pink-50 border-2 border-pink-300 rounded-2xl px-3.5 py-2 flex items-center gap-2.5 shadow-sm">
+                    <span class="text-xl">🎀</span>
+                    <div>
+                        <div class="text-[11px] font-extrabold uppercase tracking-wide text-pink-600">Pink Team (X)</div>
+                        <div class="text-sm font-extrabold text-purple-900">
+                            Wins: <span id="pinkWins" class="text-pink-600">0</span>
+                            <span class="mx-1 text-pink-300">|</span>
+                            Stars: <span id="pinkStars" class="text-amber-500">0</span> ⭐
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Purple Team (O) Score Card -->
+                <div class="bg-purple-50 border-2 border-purple-300 rounded-2xl px-3.5 py-2 flex items-center gap-2.5 shadow-sm">
+                    <span class="text-xl">💜</span>
+                    <div>
+                        <div class="text-[11px] font-extrabold uppercase tracking-wide text-purple-700">Purple Team (O)</div>
+                        <div class="text-sm font-extrabold text-purple-900">
+                            Wins: <span id="purpleWins" class="text-purple-700">0</span>
+                            <span class="mx-1 text-purple-300">|</span>
+                            Stars: <span id="purpleStars" class="text-amber-500">0</span> ⭐
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sound Toggle & Restart Buttons -->
+                <div class="flex items-center gap-2">
+                    <button id="soundToggleBtn" type="button" onclick="toggleSound()"
+                        class="cute-btn bg-sky-100 hover:bg-sky-200 text-sky-900 border-2 border-sky-300 rounded-2xl px-3.5 py-2.5 font-extrabold text-xs sm:text-sm shadow-sm">
+                        🔊 Sound: ON
+                    </button>
+                    <button id="restartBtn" type="button" onclick="resetGameBoard(true)"
+                        class="cute-btn bg-amber-100 hover:bg-amber-200 text-amber-900 border-2 border-amber-300 rounded-2xl px-3.5 py-2.5 font-extrabold text-xs sm:text-sm shadow-sm">
+                        🔄 Restart
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Progress Indicator Bar -->
+        <div class="mt-4 pt-3 border-t border-pink-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div class="flex items-center gap-2 text-xs sm:text-sm font-extrabold text-purple-800">
+                <span>🌷 Board Progress:</span>
+                <span id="progressText" class="bg-purple-100 text-purple-800 px-2.5 py-0.5 rounded-full">0 / 9 Squares Claimed</span>
+            </div>
+            <div class="w-full sm:w-64 h-3 bg-pink-100 rounded-full overflow-hidden border border-pink-200">
+                <div id="progressBar" class="h-full bg-gradient-to-r from-pink-400 via-purple-400 to-sky-400 rounded-full transition-all duration-300" style="width: 0%;"></div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Two-Column Arena -->
+    <main class="relative z-10 w-full max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-stretch flex-grow">
+
+        <!-- Left Column: Traditional 3x3 Tic-Tac-Toe Board -->
+        <section class="lg:col-span-6 soft-card rounded-3xl p-4 sm:p-6 border-4 border-purple-200 flex flex-col justify-between">
+            <!-- Turn & Selection Phase Banner -->
+            <div id="turnBanner" class="rounded-2xl p-3.5 sm:p-4 mb-4 border-2 bg-pink-50 border-pink-300 flex items-center justify-between gap-3 transition-colors">
+                <div class="flex items-center gap-3">
+                    <div id="turnAvatar" class="w-11 h-11 rounded-2xl bg-white border-2 border-pink-300 flex items-center justify-center text-2xl shadow-sm shrink-0">
+                        👩‍🎓
+                    </div>
+                    <div>
+                        <div id="turnTitle" class="text-base sm:text-lg font-extrabold text-pink-700">
+                            🎀 Pink Team (X)'s Turn!
+                        </div>
+                        <div id="turnSubtitle" class="text-xs sm:text-sm font-bold text-purple-800">
+                            Answer the grammar question first, then pick any open square!
+                        </div>
+                    </div>
+                </div>
+                <span id="phasePill" class="hidden sm:inline-block bg-white/90 text-purple-700 border border-purple-200 text-xs font-extrabold px-3 py-1 rounded-full shrink-0">
+                    Step 1: Answer
+                </span>
+            </div>
+
+            <!-- 3x3 Grid -->
+            <div id="gridBoard" class="grid grid-cols-3 gap-2.5 sm:gap-3.5 w-full max-w-[390px] aspect-square mx-auto my-auto">
+                <!-- Squares generated via JS -->
+            </div>
+
+            <!-- Board Footer Legend -->
+            <div class="mt-5 pt-3 border-t border-purple-100 flex flex-wrap items-center justify-between gap-2 text-xs font-extrabold">
+                <span class="bg-pink-100 text-pink-800 px-3 py-1.5 rounded-xl border border-pink-200">
+                    🎀 X = Pink Team (will)
+                </span>
+                <span class="bg-purple-100 text-purple-800 px-3 py-1.5 rounded-xl border border-purple-200">
+                    💜 O = Purple Team (going to)
+                </span>
+                <span class="bg-emerald-50 text-emerald-800 px-3 py-1.5 rounded-xl border border-emerald-200">
+                    ✨ Correct = Choose Square!
+                </span>
+            </div>
+        </section>
+
+        <!-- Right Column: Interactive Grammar Question & Feedback Panel -->
+        <section class="lg:col-span-6 soft-card rounded-3xl p-4 sm:p-6 border-4 border-sky-200 flex flex-col justify-between">
+            <div>
+                <!-- Question Type & Difficulty Header -->
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <span id="questionTypeBadge" class="bg-gradient-to-r from-pink-400 to-purple-400 text-white font-extrabold text-xs sm:text-sm px-3.5 py-1.5 rounded-full shadow-sm">
+                        🌸 Choose the Correct Answer
+                    </span>
+                    <span id="questionContextTag" class="bg-amber-50 text-amber-800 border border-amber-200 font-bold text-xs px-3 py-1 rounded-full">
+                        🌷 Salalah & Daily Life
+                    </span>
+                </div>
+
+                <!-- Prompt Box -->
+                <div class="bg-gradient-to-br from-pink-50/90 via-purple-50/75 to-sky-50/90 border-2 border-dashed border-pink-300 rounded-2xl p-4 sm:p-5 mb-4">
+                    <p id="questionPrompt" class="text-xs sm:text-sm font-extrabold text-purple-600 uppercase tracking-wide mb-1.5">
+                        Select the right form to complete the sentence:
+                    </p>
+                    <p id="questionText" class="text-lg sm:text-xl md:text-2xl font-extrabold text-purple-950 leading-relaxed">
+                        Look at those dark clouds! It ______ rain.
+                    </p>
+                </div>
+
+                <!-- Dynamic Answer Controls Container -->
+                <div id="answerControls" class="space-y-3">
+                    <!-- Populated dynamically based on question type -->
+                </div>
+            </div>
+
+            <!-- Instant Feedback & Explanation Area -->
+            <div class="mt-4">
+                <div id="feedbackBox" class="hidden rounded-2xl p-3.5 sm:p-4 border-2">
+                    <div class="flex items-start gap-3">
+                        <span id="feedbackEmoji" class="text-2xl sm:text-3xl shrink-0">🌸</span>
+                        <div>
+                            <div id="feedbackHeading" class="font-extrabold text-sm sm:text-base"></div>
+                            <p id="feedbackExplanation" class="text-xs sm:text-sm font-bold mt-0.5 opacity-90"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Mini Tip Strip -->
+                <div class="mt-3 bg-emerald-50/90 border border-emerald-200 rounded-2xl px-3.5 py-2.5 text-xs font-bold text-emerald-900 flex items-center gap-2">
+                    <span class="text-base">🦋</span>
+                    <span>
+                        <strong>Quick Tip:</strong> Use <strong>will / won't</strong> for instant decisions, promises, offers &amp; guesses; use <strong>am/is/are going to</strong> for plans &amp; visual evidence!
+                    </span>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Teacher Credit Footer -->
+    <footer class="relative z-10 w-full max-w-6xl mx-auto mt-4 text-center">
+        <div class="inline-flex items-center gap-2 bg-white/90 border-2 border-pink-200 text-purple-900 font-extrabold text-xs sm:text-sm px-5 py-2 rounded-full shadow-sm">
+            <span>🌷</span>
+            <span>Created by T. Badria Alfalahi</span>
+            <span>💖</span>
+        </div>
+    </footer>
+
+    <!-- Winning Celebration Modal -->
+    <div id="winModal" class="fixed inset-0 bg-purple-950/55 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 border-4 border-pink-300 shadow-2xl text-center relative overflow-hidden">
+            <div class="text-5xl sm:text-6xl mb-2">👑🌸✨🎀</div>
+            <div class="inline-block bg-amber-100 text-amber-800 border border-amber-300 font-extrabold text-xs px-3.5 py-1 rounded-full mb-2">
+                +3 Bonus Stars Awarded! ⭐⭐⭐
+            </div>
+            <h2 class="text-2xl sm:text-3xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-pink-500 via-purple-600 to-sky-500 mb-2">
+                YOU ARE THE GRAMMAR CHAMPIONS!
+            </h2>
+            <p id="winnerMessage" class="text-purple-900 font-bold text-sm sm:text-base mb-6">
+                🎀 Pink Team (X) completed a line and won the challenge!
+            </p>
+            <button type="button" onclick="closeWinModalAndReplay()"
+                class="cute-btn w-full bg-gradient-to-r from-pink-400 via-purple-500 to-sky-400 hover:brightness-105 text-white font-extrabold py-3.5 rounded-2xl shadow-lg text-base sm:text-lg">
+                Play Again ✨
+            </button>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * Rich Omani Grade 7 ESL Question Bank covering:
+         * A. Choose the correct answer
+         * B. Complete the sentences
+         * C. Identify the situation
+         * D. Correct the mistake
+         */
+        const QUESTION_BANK = [
+            // A. Choose the correct answer
+            {
+                type: 'mcq',
+                badge: '🌸 Choose the Correct Answer',
+                context: '☁️ Weather in Muscat',
+                prompt: 'Choose the correct option to complete the sentence:',
+                sentence: 'Look at those dark clouds! It ______ rain.',
+                options: ['will', 'is going to'],
+                correct: 'is going to',
+                explanation: 'Dark clouds give clear visual evidence right now, so we use "is going to".'
+            },
+            {
+                type: 'mcq',
+                badge: '🌸 Choose the Correct Answer',
+                context: '🏆 School Quiz',
+                prompt: 'Choose the correct option to complete the sentence:',
+                sentence: 'I think our team ______ win the competition.',
+                options: ['will', 'is going to'],
+                correct: 'will',
+                explanation: 'Personal opinion/prediction without present proof ("I think...") uses "will".'
+            },
+            {
+                type: 'mcq',
+                badge: '🌸 Choose the Correct Answer',
+                context: '🧁 Baking with Sister',
+                prompt: 'Choose the correct option to complete the sentence:',
+                sentence: 'She has bought some flour. She ______ make a cake.',
+                options: ['will', 'is going to'],
+                correct: 'is going to',
+                explanation: 'Buying flour shows a plan/preparation beforehand, so we use "is going to".'
+            },
+            {
+                type: 'mcq',
+                badge: '🌸 Choose the Correct Answer',
+                context: '🤝 Helping a Friend',
+                prompt: 'Choose the correct option to complete the sentence:',
+                sentence: 'Don’t worry! I ______ help you.',
+                options: ['will', 'am going to'],
+                correct: 'will',
+                explanation: 'Offering help on the spot ("Don’t worry!") uses "will".'
+            },
+            {
+                type: 'mcq',
+                badge: '🌸 Choose the Correct Answer',
+                context: '🌴 Khareef Trip to Salalah',
+                prompt: 'Choose the correct option to complete the sentence:',
+                sentence: 'We have planned our holiday. We ______ visit Salalah.',
+                options: ['will', 'are going to'],
+                correct: 'are going to',
+                explanation: 'A pre-planned holiday trip to Salalah uses "are going to".'
+            },
+            {
+                type: 'mcq',
+                badge: '🌸 Choose the Correct Answer',
+                context: '🛍️ Nizwa Souq',
+                prompt: 'Choose the correct option to complete the sentence:',
+                sentence: 'This silver bracelet is so pretty! I ______ buy it for my mum.',
+                options: ['will', 'am going to'],
+                correct: 'will',
+                explanation: 'Deciding right at that moment while looking at the bracelet uses "will".'
+            },
+
+            // B. Complete the sentences
+            {
+                type: 'complete',
+                badge: '✍️ Complete the Sentence',
+                context: '🤞 Promise to Best Friend',
+                prompt: 'Complete the sentence with the correct form of (help):',
+                sentence: 'I promise I ______ you with your science project.',
+                hint: 'Promise at the moment of speaking',
+                options: ['will help', 'am going to help'],
+                correct: 'will help',
+                explanation: 'Promises ("I promise...") take "will + base verb" -> "will help".'
+            },
+            {
+                type: 'complete',
+                badge: '✍️ Complete the Sentence',
+                context: '👶 Watching Little Brother',
+                prompt: 'Complete the sentence with the correct form of (fall):',
+                sentence: 'Look! The baby ______ off the cushion.',
+                hint: 'Immediate warning from what you see',
+                options: ['will fall', 'is going to fall'],
+                correct: 'is going to fall',
+                explanation: 'Seeing the baby losing balance right now is evidence -> "is going to fall".'
+            },
+            {
+                type: 'complete',
+                badge: '✍️ Complete the Sentence',
+                context: '🎬 Family Cinema Night',
+                prompt: 'Complete the sentence with the correct form of (watch):',
+                sentence: 'They have tickets. They ______ a movie tonight.',
+                hint: 'Tickets are already booked',
+                options: ['will watch', 'are going to watch'],
+                correct: 'are going to watch',
+                explanation: 'Having tickets shows a prior plan -> "are going to watch".'
+            },
+            {
+                type: 'complete',
+                badge: '✍️ Complete the Sentence',
+                context: '☀️ Tomorrow Forecast',
+                prompt: 'Complete the sentence with the correct form of (be):',
+                sentence: 'I think it ______ sunny tomorrow.',
+                hint: 'General guess about tomorrow',
+                options: ['will be', 'is going to be'],
+                correct: 'will be',
+                explanation: 'A general prediction/opinion ("I think...") uses "will be".'
+            },
+
+            // C. Identify the situation
+            {
+                type: 'situation',
+                badge: '🔍 Identify the Situation',
+                context: '🌧️ Rain Clouds',
+                prompt: 'Which situation does this sentence express? "Look! It is going to rain."',
+                sentence: '“Look! It is going to rain.”',
+                options: [
+                    'A prediction based on evidence',
+                    'A spontaneous decision',
+                    'A promise or offer'
+                ],
+                correct: 'A prediction based on evidence',
+                explanation: 'Saying "Look!" points to present evidence that rain is coming soon.'
+            },
+            {
+                type: 'situation',
+                badge: '🔍 Identify the Situation',
+                context: '📚 School Homework',
+                prompt: 'Which situation does this sentence express? "I will carry your books."',
+                sentence: '“I will carry your books.”',
+                options: [
+                    'A prior plan or intention',
+                    'A promise or offer',
+                    'A prediction based on evidence'
+                ],
+                correct: 'A promise or offer',
+                explanation: 'Offering to carry someone’s books is an offer made with "will".'
+            },
+            {
+                type: 'situation',
+                badge: '🔍 Identify the Situation',
+                context: '🎨 Art Club Plan',
+                prompt: 'Which situation does this sentence express? "We are going to paint a mural on Monday."',
+                sentence: '“We are going to paint a mural on Monday.”',
+                options: [
+                    'A prior plan or intention',
+                    'A spontaneous decision',
+                    'A prediction based on opinion'
+                ],
+                correct: 'A prior plan or intention',
+                explanation: 'Planning an art mural for Monday is a prior plan/intention using "going to".'
+            },
+            {
+                type: 'situation',
+                badge: '🔍 Identify the Situation',
+                context: '🌟 Future Guess',
+                prompt: 'Which situation does this sentence express? "I think Maryam will pass the test."',
+                sentence: '“I think Maryam will pass the test.”',
+                options: [
+                    'A prediction based on opinion',
+                    'A prediction based on evidence',
+                    'A prior plan or intention'
+                ],
+                correct: 'A prediction based on opinion',
+                explanation: '"I think..." expresses a personal prediction/opinion using "will".'
+            },
+
+            // D. Correct the mistake
+            {
+                type: 'correct',
+                badge: '🛠️ Correct the Mistake',
+                context: '⛈️ Fixing Weather Sentence',
+                prompt: 'Fix the mistake in: “Look at the clouds! It will rain.”',
+                sentence: 'Mistake: “Look at the clouds! It will rain.”',
+                options: [
+                    'It is going to rain.',
+                    'It going to rain.'
+                ],
+                correct: 'It is going to rain.',
+                explanation: 'With clear visual evidence ("Look at the clouds!"), use "is going to rain", not "will rain".'
+            },
+            {
+                type: 'correct',
+                badge: '🛠️ Correct the Mistake',
+                context: '🙋‍♀️ Fixing Spontaneous Offer',
+                prompt: 'Fix the mistake in: “I am going to help you!” (said spontaneously)',
+                sentence: 'Mistake: “I am going to help you!” (said on the spot)',
+                options: [
+                    'I will help you!',
+                    'I going help you!'
+                ],
+                correct: 'I will help you!',
+                explanation: 'For a spontaneous decision or offer on the spot, "I will help you!" is more natural.'
+            },
+            {
+                type: 'correct',
+                badge: '🛠️ Correct the Mistake',
+                context: '👵 Fixing Planned Visit',
+                prompt: 'Fix the mistake in: “She will visit her grandmother. She has already planned it.”',
+                sentence: 'Mistake: “She will visit her grandmother. She has already planned it.”',
+                options: [
+                    'She is going to visit her grandmother.',
+                    'She will visiting her grandmother.'
+                ],
+                correct: 'She is going to visit her grandmother.',
+                explanation: 'Because she has already planned it, use "is going to visit".'
+            }
+        ];
+
+        const WIN_LINES = [
+            [0, 1, 2], [3, 4, 5], [6, 7, 8], // Horizontal rows
+            [0, 3, 6], [1, 4, 7], [2, 5, 8], // Vertical columns
+            [0, 4, 8], [2, 4, 6]             // Diagonals
+        ];
+
+        // Game State
+        let board = Array(9).fill(null);         // 'X' (Pink Team) | 'O' (Purple Team) | null
+        let currentTeam = 'X';                   // 'X' or 'O'
+        let awaitingSquareChoice = false;        // True after answering current question correctly
+        let activeQuestion = null;
+        let questionPoolDeck = [];
+        let gameOver = false;
+        let soundEnabled = true;
+
+        let stats = {
+            pinkWins: 0,
+            purpleWins: 0,
+            pinkStars: 0,
+            purpleStars: 0
+        };
+
+        // Local Web Audio Synthesizer (works completely offline, zero external audio files)
+        let audioCtx = null;
+        function ensureAudioContext() {
+            if (!soundEnabled) return null;
+            if (!audioCtx) {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                if (AudioContextClass) audioCtx = new AudioContextClass();
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume().catch(() => {});
+            }
+            return audioCtx;
+        }
+
+        function playTone(type) {
+            if (!soundEnabled) return;
+            try {
+                const ctx = ensureAudioContext();
+                if (!ctx) return;
+                const now = ctx.currentTime;
+
+                if (type === 'correct') {
+                    [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
+                        const osc = ctx.createOscillator();
+                        const gain = ctx.createGain();
+                        osc.type = 'triangle';
+                        osc.frequency.setValueAtTime(freq, now + idx * 0.07);
+                        gain.gain.setValueAtTime(0.12, now + idx * 0.07);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.07 + 0.22);
+                        osc.connect(gain);
+                        gain.connect(ctx.destination);
+                        osc.start(now + idx * 0.07);
+                        osc.stop(now + idx * 0.07 + 0.24);
+                    });
+                } else if (type === 'wrong') {
+                    [311.13, 233.08].forEach((freq, idx) => {
+                        const osc = ctx.createOscillator();
+                        const gain = ctx.createGain();
+                        osc.type = 'sine';
+                        osc.frequency.setValueAtTime(freq, now + idx * 0.12);
+                        gain.gain.setValueAtTime(0.11, now + idx * 0.12);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.12 + 0.22);
+                        osc.connect(gain);
+                        gain.connect(ctx.destination);
+                        osc.start(now + idx * 0.12);
+                        osc.stop(now + idx * 0.12 + 0.24);
+                    });
+                } else if (type === 'place') {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(587.33, now);
+                    osc.frequency.exponentialRampToValueAtTime(880, now + 0.12);
+                    gain.gain.setValueAtTime(0.13, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.16);
+                } else if (type === 'win') {
+                    [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((freq, idx) => {
+                        const osc = ctx.createOscillator();
+                        const gain = ctx.createGain();
+                        osc.type = 'triangle';
+                        osc.frequency.setValueAtTime(freq, now + idx * 0.1);
+                        gain.gain.setValueAtTime(0.14, now + idx * 0.1);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.1 + 0.35);
+                        osc.connect(gain);
+                        gain.connect(ctx.destination);
+                        osc.start(now + idx * 0.1);
+                        osc.stop(now + idx * 0.1 + 0.36);
+                    });
+                }
+            } catch (_) {
+                // Gracefully ignore audio errors on restricted devices
+            }
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const btn = document.getElementById('soundToggleBtn');
+            btn.textContent = soundEnabled ? '🔊 Sound: ON' : '🔇 Sound: OFF';
+            if (soundEnabled) {
+                ensureAudioContext();
+                playTone('place');
+            }
+        }
+
+        // Shuffle helper so each round feels fresh and varied
+        function refillDeck() {
+            questionPoolDeck = [...QUESTION_BANK];
+            for (let i = questionPoolDeck.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [questionPoolDeck[i], questionPoolDeck[j]] = [questionPoolDeck[j], questionPoolDeck[i]];
+            }
+        }
+
+        function drawQuestion() {
+            if (questionPoolDeck.length === 0) {
+                refillDeck();
+            }
+            return questionPoolDeck.pop();
+        }
+
+        function updateScoreboardUI() {
+            document.getElementById('pinkWins').textContent = stats.pinkWins;
+            document.getElementById('purpleWins').textContent = stats.purpleWins;
+            document.getElementById('pinkStars').textContent = stats.pinkStars;
+            document.getElementById('purpleStars').textContent = stats.purpleStars;
+        }
+
+        function updateProgressUI() {
+            const claimed = board.filter(Boolean).length;
+            document.getElementById('progressText').textContent = `${claimed} / 9 Squares Claimed`;
+            document.getElementById('progressBar').style.width = `${(claimed / 9) * 100}%`;
+        }
+
+        function updateTurnBannerUI() {
+            const banner = document.getElementById('turnBanner');
+            const avatar = document.getElementById('turnAvatar');
+            const title = document.getElementById('turnTitle');
+            const subtitle = document.getElementById('turnSubtitle');
+            const pill = document.getElementById('phasePill');
+
+            const isPink = currentTeam === 'X';
+            banner.className = isPink
+                ? 'rounded-2xl p-3.5 sm:p-4 mb-4 border-2 bg-pink-50 border-pink-300 flex items-center justify-between gap-3 transition-colors'
+                : 'rounded-2xl p-3.5 sm:p-4 mb-4 border-2 bg-purple-50 border-purple-300 flex items-center justify-between gap-3 transition-colors';
+
+            avatar.className = isPink
+                ? 'w-11 h-11 rounded-2xl bg-white border-2 border-pink-300 flex items-center justify-center text-2xl shadow-sm shrink-0'
+                : 'w-11 h-11 rounded-2xl bg-white border-2 border-purple-300 flex items-center justify-center text-2xl shadow-sm shrink-0';
+            avatar.textContent = isPink ? '🎀' : '💜';
+
+            title.className = isPink
+                ? 'text-base sm:text-lg font-extrabold text-pink-700'
+                : 'text-base sm:text-lg font-extrabold text-purple-800';
+            title.textContent = isPink
+                ? "🎀 Pink Team (X)'s Turn!"
+                : "💜 Purple Team (O)'s Turn!";
+
+            if (gameOver) {
+                subtitle.textContent = 'Round complete! Start a new round anytime.';
+                pill.textContent = 'Finished';
+            } else if (awaitingSquareChoice) {
+                subtitle.textContent = 'Correct! Tap any open square on the 3×3 grid to place your mark!';
+                pill.textContent = 'Step 2: Pick Square';
+            } else {
+                subtitle.textContent = 'Answer the grammar question first to earn the right to pick a square!';
+                pill.textContent = 'Step 1: Answer';
+            }
+        }
+
+        function renderBoard() {
+            const grid = document.getElementById('gridBoard');
+            grid.innerHTML = '';
+
+            for (let i = 0; i < 9; i++) {
+                const cellVal = board[i];
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.id = `square-${i}`;
+                btn.setAttribute('aria-label', `Square ${i + 1}${cellVal ? `, claimed by ${cellVal}` : ', empty'}`);
+
+                const canPickNow = !cellVal && awaitingSquareChoice && !gameOver;
+
+                let baseStyle = 'cute-btn rounded-3xl border-4 flex flex-col items-center justify-center font-extrabold shadow-sm transition-all ';
+                if (cellVal === 'X') {
+                    baseStyle += 'bg-gradient-to-br from-pink-50 to-rose-100 border-pink-400 text-pink-600 cursor-default';
+                    btn.innerHTML = `
+                        <span class="pop-mark text-4xl sm:text-6xl leading-none">✕</span>
+                        <span class="text-[10px] sm:text-xs font-extrabold text-pink-500 mt-1">🎀 Pink</span>
+                    `;
+                } else if (cellVal === 'O') {
+                    baseStyle += 'bg-gradient-to-br from-purple-50 to-indigo-100 border-purple-400 text-purple-700 cursor-default';
+                    btn.innerHTML = `
+                        <span class="pop-mark text-4xl sm:text-6xl leading-none">◯</span>
+                        <span class="text-[10px] sm:text-xs font-extrabold text-purple-600 mt-1">💜 Purple</span>
+                    `;
+                } else if (canPickNow) {
+                    baseStyle += currentTeam === 'X'
+                        ? 'bg-pink-50/90 hover:bg-pink-100 border-dashed border-pink-400 ring-2 ring-pink-300 cursor-pointer'
+                        : 'bg-purple-50/90 hover:bg-purple-100 border-dashed border-purple-400 ring-2 ring-purple-300 cursor-pointer';
+                    btn.innerHTML = `
+                        <span class="text-lg sm:text-xl font-extrabold text-purple-700">✨</span>
+                        <span class="text-[10px] sm:text-xs font-extrabold text-purple-600 mt-0.5">Pick #${i + 1}</span>
+                    `;
+                } else {
+                    baseStyle += 'bg-white/95 border-purple-200/80 text-purple-300 cursor-not-allowed';
+                    btn.innerHTML = `
+                        <span class="text-lg sm:text-2xl font-bold text-purple-200">${i + 1}</span>
+                    `;
+                }
+
+                btn.className = baseStyle;
+                btn.disabled = !canPickNow;
+                btn.addEventListener('click', () => handleSquareSelection(i));
+                grid.appendChild(btn);
+            }
+        }
+
+        function renderQuestionPanel(q) {
+            document.getElementById('questionTypeBadge').textContent = q.badge;
+            document.getElementById('questionContextTag').textContent = q.context;
+            document.getElementById('questionPrompt').textContent = q.prompt;
+            document.getElementById('questionText').textContent = q.sentence;
+
+            const controls = document.getElementById('answerControls');
+            controls.innerHTML = '';
+
+            if (q.hint) {
+                const hintEl = document.createElement('div');
+                hintEl.className = 'text-xs font-extrabold text-sky-800 bg-sky-50 border border-sky-200 rounded-xl px-3 py-1.5 inline-block';
+                hintEl.textContent = `💡 Clue: ${q.hint}`;
+                controls.appendChild(hintEl);
+            }
+
+            const optionsGrid = document.createElement('div');
+            optionsGrid.className = q.options.length === 3
+                ? 'grid grid-cols-1 gap-2.5'
+                : 'grid grid-cols-1 sm:grid-cols-2 gap-3';
+
+            const pastelPalette = [
+                'bg-pink-50 hover:bg-pink-100 border-pink-300 text-purple-950',
+                'bg-purple-50 hover:bg-purple-100 border-purple-300 text-purple-950',
+                'bg-sky-50 hover:bg-sky-100 border-sky-300 text-purple-950'
+            ];
+
+            q.options.forEach((opt, idx) => {
+                const optBtn = document.createElement('button');
+                optBtn.type = 'button';
+                optBtn.className = `cute-btn border-3 rounded-2xl p-3.5 sm:p-4 text-left font-extrabold text-sm sm:text-base shadow-sm flex items-center gap-3 ${pastelPalette[idx % pastelPalette.length]}`;
+                const letter = String.fromCharCode(65 + idx);
+                optBtn.innerHTML = `
+                    <span class="w-8 h-8 rounded-xl bg-white border border-purple-200 text-purple-700 font-extrabold text-sm flex items-center justify-center shrink-0">
+                        ${letter}
+                    </span>
+                    <span>${opt}</span>
+                `;
+                optBtn.addEventListener('click', () => handleAnswerSubmit(opt, optBtn));
+                optionsGrid.appendChild(optBtn);
+            });
+
+            controls.appendChild(optionsGrid);
+
+            const fb = document.getElementById('feedbackBox');
+            fb.classList.add('hidden');
+        }
+
+        function disableAnswerButtons() {
+            const buttons = document.querySelectorAll('#answerControls button');
+            buttons.forEach(b => { b.disabled = true; });
+        }
+
+        function showFeedback(isCorrect, heading, explanation) {
+            const fb = document.getElementById('feedbackBox');
+            const emoji = document.getElementById('feedbackEmoji');
+            const title = document.getElementById('feedbackHeading');
+            const text = document.getElementById('feedbackExplanation');
+
+            fb.classList.remove('hidden');
+            if (isCorrect) {
+                fb.className = 'rounded-2xl p-3.5 sm:p-4 border-2 bg-emerald-50 border-emerald-300 text-emerald-950 block';
+                emoji.textContent = '🌸';
+                title.textContent = heading || 'Correct! Amazing! 🌸';
+            } else {
+                fb.className = 'rounded-2xl p-3.5 sm:p-4 border-2 bg-rose-50 border-rose-300 text-rose-950 block';
+                emoji.textContent = '💕';
+                title.textContent = heading || 'Oops! Try again! 💕';
+            }
+            text.textContent = explanation;
+        }
+
+        function handleAnswerSubmit(chosenOption, clickedBtn) {
+            if (gameOver || awaitingSquareChoice || !activeQuestion) return;
+
+            disableAnswerButtons();
+            const isCorrect = chosenOption === activeQuestion.correct;
+
+            if (isCorrect) {
+                playTone('correct');
+                clickedBtn.classList.add('ring-4', 'ring-emerald-300', 'bg-emerald-100', 'border-emerald-500');
+                awaitingSquareChoice = true;
+
+                if (currentTeam === 'X') {
+                    stats.pinkStars += 1;
+                } else {
+                    stats.purpleStars += 1;
+                }
+                updateScoreboardUI();
+                updateTurnBannerUI();
+                renderBoard();
+
+                showFeedback(
+                    true,
+                    'Correct! Amazing! 🌸 (+1 ⭐)',
+                    `${activeQuestion.explanation} Now choose any open square on the board!`
+                );
+            } else {
+                playTone('wrong');
+                clickedBtn.classList.add('ring-4', 'ring-rose-200', 'bg-rose-100', 'border-rose-400');
+
+                const missedTeam = currentTeam;
+                showFeedback(
+                    false,
+                    'Oops! Try again! 💕',
+                    `${activeQuestion.explanation} Turn passes to ${missedTeam === 'X' ? 'Purple Team (O)' : 'Pink Team (X)'}!`
+                );
+
+                // Pass turn to the other team and load a fresh question for their turn
+                currentTeam = missedTeam === 'X' ? 'O' : 'X';
+                awaitingSquareChoice = false;
+                updateTurnBannerUI();
+                renderBoard();
+
+                setTimeout(() => {
+                    if (!gameOver && !awaitingSquareChoice) {
+                        activeQuestion = drawQuestion();
+                        renderQuestionPanel(activeQuestion);
+                    }
+                }, 1350);
+            }
+        }
+
+        function handleSquareSelection(index) {
+            if (gameOver || !awaitingSquareChoice || board[index] !== null) return;
+
+            playTone('place');
+            board[index] = currentTeam;
+            awaitingSquareChoice = false;
+            updateProgressUI();
+            renderBoard();
+
+            const winLine = checkWinner();
+            if (winLine) {
+                highlightWinningLine(winLine);
+                handleTeamWin(currentTeam);
+                return;
+            }
+
+            if (board.every(cell => cell !== null)) {
+                handleDraw();
+                return;
+            }
+
+            // Switch turn to the other team for the next question
+            currentTeam = currentTeam === 'X' ? 'O' : 'X';
+            activeQuestion = drawQuestion();
+            updateTurnBannerUI();
+            renderBoard();
+            renderQuestionPanel(activeQuestion);
+        }
+
+        function checkWinner() {
+            for (const line of WIN_LINES) {
+                const [a, b, c] = line;
+                if (board[a] && board[a] === board[b] && board[a] === board[c]) {
+                    return line;
+                }
+            }
+            return null;
+        }
+
+        function highlightWinningLine(line) {
+            line.forEach(idx => {
+                const el = document.getElementById(`square-${idx}`);
+                if (el) el.classList.add('winning-square');
+            });
+        }
+
+        function launchConfetti() {
+            const symbols = ['🎀', '🌸', '✨', '💖', '⭐', '🦋', '👑'];
+            for (let i = 0; i < 36; i++) {
+                const piece = document.createElement('div');
+                piece.className = 'confetti-piece text-xl sm:text-2xl';
+                piece.textContent = symbols[i % symbols.length];
+                piece.style.left = `${Math.random() * 100}vw`;
+                piece.style.animationDuration = `${2.2 + Math.random() * 2}s`;
+                piece.style.animationDelay = `${Math.random() * 0.6}s`;
+                document.body.appendChild(piece);
+                setTimeout(() => piece.remove(), 4600);
+            }
+        }
+
+        function handleTeamWin(winnerTeam) {
+            gameOver = true;
+            playTone('win');
+            launchConfetti();
+
+            if (winnerTeam === 'X') {
+                stats.pinkWins += 1;
+                stats.pinkStars += 3;
+            } else {
+                stats.purpleWins += 1;
+                stats.purpleStars += 3;
+            }
+            updateScoreboardUI();
+            updateTurnBannerUI();
+
+            const teamLabel = winnerTeam === 'X' ? '🎀 Pink Team (X)' : '💜 Purple Team (O)';
+            document.getElementById('winnerMessage').textContent =
+                `${teamLabel} completed a line and earned +3 bonus stars!`;
+
+            const modal = document.getElementById('winModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function handleDraw() {
+            gameOver = true;
+            updateTurnBannerUI();
+            showFeedback(
+                false,
+                'It’s a Draw! 🤝🌸',
+                'All 9 squares are filled! Click "Restart" to play another exciting round.'
+            );
+        }
+
+        function closeWinModalAndReplay() {
+            const modal = document.getElementById('winModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            resetGameBoard(false);
+        }
+
+        function resetGameBoard(alternateStarter) {
+            board = Array(9).fill(null);
+            awaitingSquareChoice = false;
+            gameOver = false;
+            if (alternateStarter) {
+                currentTeam = currentTeam === 'X' ? 'O' : 'X';
+            } else {
+                currentTeam = 'X';
+            }
+            refillDeck();
+            activeQuestion = drawQuestion();
+            updateProgressUI();
+            updateTurnBannerUI();
+            renderBoard();
+            renderQuestionPanel(activeQuestion);
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            refillDeck();
+            activeQuestion = drawQuestion();
+            updateScoreboardUI();
+            updateProgressUI();
+            updateTurnBannerUI();
+            renderBoard();
+            renderQuestionPanel(activeQuestion);
+        });
+    </script>
+</body>
+</html>
